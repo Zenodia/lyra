@@ -1,0 +1,25 @@
+services:
+  lyra2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lyra2:latest
+    runtime: nvidia
+    environment:
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - /home/ubuntu/lyra:/workspace/lyra
+    ports:
+      - "7860:7860"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # Keep container alive for interactive use; override CMD for specific jobs
+    stdin_open: true
+    tty: true
